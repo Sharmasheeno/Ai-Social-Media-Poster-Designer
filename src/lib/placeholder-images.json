@@ -1,3 +1,10 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "initial-canvas",
+      "description": "A vibrant abstract design to inspire creativity.",
+      "imageUrl": "https://picsum.photos/seed/42/1080/1080",
+      "imageHint": "abstract vibrant"
+    }
+  ]
 }
