@@ -1,6 +1,6 @@
 'use client';
 
-import { useFormState, useFormStatus } from 'react-dom';
+import { useActionState, useFormStatus } from 'react';
 import { generatePostAction } from '@/lib/actions';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
@@ -28,7 +28,7 @@ function SubmitButton() {
 }
 
 export default function GeneratorForm({ onDesignGenerated }: GeneratorFormProps) {
-  const [state, formAction] = useFormState(generatePostAction, { design: null, error: null });
+  const [state, formAction] = useActionState(generatePostAction, { design: null, error: null });
   const formRef = useRef<HTMLFormElement>(null);
   const { toast } = useToast();
 
