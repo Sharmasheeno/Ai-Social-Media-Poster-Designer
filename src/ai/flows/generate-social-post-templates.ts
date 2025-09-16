@@ -33,8 +33,8 @@ const textGenerationPrompt = ai.definePrompt({
     name: 'socialMediaTextPrompt',
     input: {
       schema: z.object({
-        platform: z.string(),
-        prompt: z.string(),
+        platform: GenerateSocialPostTemplatesInputSchema.shape.platform,
+        prompt: GenerateSocialPostTemplatesInputSchema.shape.prompt,
         imageUrl: z.string(),
       }),
     },
