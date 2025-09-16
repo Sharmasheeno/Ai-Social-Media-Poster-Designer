@@ -29,17 +29,23 @@ export async function generateSocialPostTemplates(input: GenerateSocialPostTempl
   return generateSocialPostTemplatesFlow(input);
 }
 
-const prompt = ai.definePrompt({
+const textGenerationPrompt = ai.definePrompt({
   name: 'generateSocialPostTemplatesPrompt',
-  input: {schema: GenerateSocialPostTemplatesInputSchema},
-  output: {schema: GenerateSocialPostTemplatesOutputSchema},
-  prompt: `You are a social media expert. Generate a social media post template for {{platform}} based on the following prompt: {{prompt}}.
+  input: {
+    schema: GenerateSocialPostTemplatesInputSchema.extend({
+      imageUrl: z.string(),
+    }),
+  },
+  output: {
+    schema: z.object({
+      suggestedCaption: z.string().describe('A suggested caption for the social media post.'),
+      suggestedHashtags: z.string().describe('Suggested hashtags for the social media post.'),
+      suggestedCallToAction: z.string().describe('A suggested call to action for the social media post.'),
+    }),
+  },
+  prompt: `You are a social media expert. Generate a suggested caption, some relevant hashtags, and a call to action for a social media post for the {{platform}} platform based on the following prompt: '{{prompt}}'. The generated image is available at {{imageUrl}}.
 
-Image: {{media}}
-
-Also, provide a suggested caption, some relevant hashtags, and a call to action.
-
-Output in JSON format.`, //TODO: The image part is not yet implemented
+Output in JSON format.`,
 });
 
 const generateSocialPostTemplatesFlow = ai.defineFlow(
@@ -53,12 +59,22 @@ const generateSocialPostTemplatesFlow = ai.defineFlow(
       model: 'googleai/imagen-4.0-fast-generate-001',
       prompt: input.prompt + ` for ${input.platform}`,
     });
-    const result = await prompt({
+    
+    if (!media.url) {
+        throw new Error("Image generation failed");
+    }
+
+    const {output} = await textGenerationPrompt({
       ...input,
-      media,
+      imageUrl: media.url,
     });
+    
+    if (!output) {
+      throw new Error('Text generation failed');
+    }
+
     return {
-      ...result.output,
+      ...output,
       imageUrl: media.url,
     };
   }
