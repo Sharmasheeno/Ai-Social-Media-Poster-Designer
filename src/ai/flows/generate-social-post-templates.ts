@@ -45,7 +45,7 @@ const textGenerationPrompt = ai.definePrompt({
         suggestedCallToAction: z.string().describe('A suggested call to action for the social media post.'),
       }),
     },
-    prompt: `You are a social media expert. Generate a suggested caption, some relevant hashtags, and a call to action for a social media post for the {{{platform}}} platform based on the following prompt: '{{{prompt}}}'. The generated image is available at {{media url=imageUrl}}.`,
+    prompt: `You are a social media expert. Generate a suggested caption, some relevant hashtags, and a call to action for a social media post for the {{{platform}}} platform based on the following prompt: '{{{prompt}}}'. The generated image is: {{media url=imageUrl}}`,
   });
 
 const generateSocialPostTemplatesFlow = ai.defineFlow(
