@@ -29,32 +29,13 @@ export async function generateSocialPostTemplates(input: GenerateSocialPostTempl
   return generateSocialPostTemplatesFlow(input);
 }
 
-const textGenerationPrompt = ai.definePrompt({
-  name: 'generateSocialPostTemplatesPrompt',
-  input: {
-    schema: GenerateSocialPostTemplatesInputSchema.extend({
-      imageUrl: z.string(),
-    }),
-  },
-  output: {
-    schema: z.object({
-      suggestedCaption: z.string().describe('A suggested caption for the social media post.'),
-      suggestedHashtags: z.string().describe('Suggested hashtags for the social media post.'),
-      suggestedCallToAction: z.string().describe('A suggested call to action for the social media post.'),
-    }),
-  },
-  prompt: `You are a social media expert. Generate a suggested caption, some relevant hashtags, and a call to action for a social media post for the {{platform}} platform based on the following prompt: '{{prompt}}'. The generated image is available at {{imageUrl}}.
-
-Output in JSON format.`,
-});
-
 const generateSocialPostTemplatesFlow = ai.defineFlow(
   {
     name: 'generateSocialPostTemplatesFlow',
     inputSchema: GenerateSocialPostTemplatesInputSchema,
     outputSchema: GenerateSocialPostTemplatesOutputSchema,
   },
-  async input => {
+  async (input) => {
     const {media} = await ai.generate({
       model: 'googleai/imagen-4.0-fast-generate-001',
       prompt: input.prompt + ` for ${input.platform}`,
@@ -64,9 +45,15 @@ const generateSocialPostTemplatesFlow = ai.defineFlow(
         throw new Error("Image generation failed");
     }
 
-    const {output} = await textGenerationPrompt({
-      ...input,
-      imageUrl: media.url,
+    const {output} = await ai.generate({
+        prompt: `You are a social media expert. Generate a suggested caption, some relevant hashtags, and a call to action for a social media post for the ${input.platform} platform based on the following prompt: '${input.prompt}'. The generated image is available at ${media.url}.`,
+        output: {
+            schema: z.object({
+                suggestedCaption: z.string().describe('A suggested caption for the social media post.'),
+                suggestedHashtags: z.string().describe('Suggested hashtags for the social media post.'),
+                suggestedCallToAction: z.string().describe('A suggested call to action for the social media post.'),
+              }),
+        }
     });
     
     if (!output) {
