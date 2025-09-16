@@ -10,6 +10,7 @@
 
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
+import { platformOptions } from '@/lib/types';
 
 const GenerateSocialPostTemplatesInputSchema = z.object({
   prompt: z.string().describe('A prompt describing the desired social media post template.'),
@@ -35,7 +36,6 @@ const textGenerationPrompt = ai.definePrompt({
     schema: z.object({
       platform: GenerateSocialPostTemplatesInputSchema.shape.platform,
       prompt: GenerateSocialPostTemplatesInputSchema.shape.prompt,
-      imageUrl: z.string(),
     }),
   },
   output: {
@@ -45,10 +45,7 @@ const textGenerationPrompt = ai.definePrompt({
       suggestedCallToAction: z.string().describe('A suggested call to action for the social media post.'),
     }),
   },
-  prompt: [
-    {text: `You are a social media expert. Generate a suggested caption, some relevant hashtags, and a call to action for a social media post for the {{{platform}}} platform based on the following prompt: '{{{prompt}}}'.`},
-    {media: {url: '{{{imageUrl}}}'}},
-  ],
+  prompt: `You are a social media expert. Generate a suggested caption, some relevant hashtags, and a call to action for a social media post for the {{{platform}}} platform based on the following prompt: '{{{prompt}}}'.`
 });
 
 const generateSocialPostTemplatesFlow = ai.defineFlow(
@@ -58,21 +55,12 @@ const generateSocialPostTemplatesFlow = ai.defineFlow(
     outputSchema: GenerateSocialPostTemplatesOutputSchema,
   },
   async (input) => {
-    const {media} = await ai.generate({
-      model: 'googleai/imagen-4.0-fast-generate-001',
-      prompt: input.prompt + ` for ${input.platform}`,
-    });
-    
-    if (!media.url) {
-        throw new Error("Image generation failed");
-    }
+    // Using placeholder image instead of Imagen API
+    const platformConfig = platformOptions.find(p => p.value === input.platform) || platformOptions[0];
+    const seed = Math.floor(Math.random() * 1000);
+    const imageUrl = `https://picsum.photos/seed/${seed}/${platformConfig.width}/${platformConfig.height}`;
 
-    const imageUrl = media.url;
-
-    const {output} = await textGenerationPrompt({
-        ...input,
-        imageUrl,
-    });
+    const {output} = await textGenerationPrompt(input);
     
     if (!output) {
       throw new Error('Text generation failed');
