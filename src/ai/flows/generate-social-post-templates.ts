@@ -29,6 +29,25 @@ export async function generateSocialPostTemplates(input: GenerateSocialPostTempl
   return generateSocialPostTemplatesFlow(input);
 }
 
+const textGenerationPrompt = ai.definePrompt({
+    name: 'socialMediaTextPrompt',
+    input: {
+      schema: z.object({
+        platform: z.string(),
+        prompt: z.string(),
+        imageUrl: z.string(),
+      }),
+    },
+    output: {
+      schema: z.object({
+        suggestedCaption: z.string().describe('A suggested caption for the social media post.'),
+        suggestedHashtags: z.string().describe('Suggested hashtags for the social media post.'),
+        suggestedCallToAction: z.string().describe('A suggested call to action for the social media post.'),
+      }),
+    },
+    prompt: `You are a social media expert. Generate a suggested caption, some relevant hashtags, and a call to action for a social media post for the {{{platform}}} platform based on the following prompt: '{{{prompt}}}'. The generated image is available at {{media url=imageUrl}}.`,
+  });
+
 const generateSocialPostTemplatesFlow = ai.defineFlow(
   {
     name: 'generateSocialPostTemplatesFlow',
@@ -45,15 +64,11 @@ const generateSocialPostTemplatesFlow = ai.defineFlow(
         throw new Error("Image generation failed");
     }
 
-    const {output} = await ai.generate({
-        prompt: `You are a social media expert. Generate a suggested caption, some relevant hashtags, and a call to action for a social media post for the ${input.platform} platform based on the following prompt: '${input.prompt}'. The generated image is available at ${media.url}.`,
-        output: {
-            schema: z.object({
-                suggestedCaption: z.string().describe('A suggested caption for the social media post.'),
-                suggestedHashtags: z.string().describe('Suggested hashtags for the social media post.'),
-                suggestedCallToAction: z.string().describe('A suggested call to action for the social media post.'),
-              }),
-        }
+    const imageUrl = media.url;
+
+    const {output} = await textGenerationPrompt({
+        ...input,
+        imageUrl,
     });
     
     if (!output) {
@@ -62,7 +77,7 @@ const generateSocialPostTemplatesFlow = ai.defineFlow(
 
     return {
       ...output,
-      imageUrl: media.url,
+      imageUrl,
     };
   }
 );
