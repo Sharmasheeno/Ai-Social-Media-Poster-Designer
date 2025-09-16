@@ -30,23 +30,26 @@ export async function generateSocialPostTemplates(input: GenerateSocialPostTempl
 }
 
 const textGenerationPrompt = ai.definePrompt({
-    name: 'socialMediaTextPrompt',
-    input: {
-      schema: z.object({
-        platform: GenerateSocialPostTemplatesInputSchema.shape.platform,
-        prompt: GenerateSocialPostTemplatesInputSchema.shape.prompt,
-        imageUrl: z.string(),
-      }),
-    },
-    output: {
-      schema: z.object({
-        suggestedCaption: z.string().describe('A suggested caption for the social media post.'),
-        suggestedHashtags: z.string().describe('Suggested hashtags for the social media post.'),
-        suggestedCallToAction: z.string().describe('A suggested call to action for the social media post.'),
-      }),
-    },
-    prompt: `You are a social media expert. Generate a suggested caption, some relevant hashtags, and a call to action for a social media post for the {{{platform}}} platform based on the following prompt: '{{{prompt}}}'. The generated image is: {{media url=imageUrl}}`,
-  });
+  name: 'socialMediaTextPrompt',
+  input: {
+    schema: z.object({
+      platform: GenerateSocialPostTemplatesInputSchema.shape.platform,
+      prompt: GenerateSocialPostTemplatesInputSchema.shape.prompt,
+      imageUrl: z.string(),
+    }),
+  },
+  output: {
+    schema: z.object({
+      suggestedCaption: z.string().describe('A suggested caption for the social media post.'),
+      suggestedHashtags: z.string().describe('Suggested hashtags for the social media post.'),
+      suggestedCallToAction: z.string().describe('A suggested call to action for the social media post.'),
+    }),
+  },
+  prompt: [
+    {text: `You are a social media expert. Generate a suggested caption, some relevant hashtags, and a call to action for a social media post for the {{{platform}}} platform based on the following prompt: '{{{prompt}}}'.`},
+    {media: {url: '{{{imageUrl}}}'}},
+  ],
+});
 
 const generateSocialPostTemplatesFlow = ai.defineFlow(
   {
